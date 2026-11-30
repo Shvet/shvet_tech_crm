@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\SignupController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LeadActivityController;
 use App\Http\Controllers\LeadArchiveController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\PipelineController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Settings\PipelineSettingsController;
+use App\Http\Controllers\SiteController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\WhatsApp\InboxController;
@@ -29,7 +31,10 @@ use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Route;
 
-// There is deliberately no public registration route: users are created by tenant admins / provisioning.
+// Public website. Workspaces are created by self-service signup (guest-only) or by operator provisioning;
+// people join an existing workspace only by invitation from its Admin.
+Route::get('/', [SiteController::class, 'home'])->name('home');
+Route::get('/pricing', [SiteController::class, 'pricing'])->name('pricing');
 
 // Public policy pages (Meta App Review: Privacy Policy URL, Terms of Service URL, User data deletion URL).
 // Open to everyone, signed in or not.
@@ -39,6 +44,9 @@ Route::get('/data-deletion', [LegalPageController::class, 'dataDeletion'])->name
 Route::get('/data-deletion/status', [LegalPageController::class, 'deletionStatus'])->middleware('throttle:30,1')->name('legal.data-deletion.status');
 
 Route::middleware('guest')->group(function () {
+    Route::get('/signup', [SignupController::class, 'create'])->name('signup');
+    Route::post('/signup', [SignupController::class, 'store'])->middleware('throttle:signup')->name('signup.store');
+
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login');
 
@@ -58,8 +66,6 @@ Route::middleware(['auth', EnsureUserIsActive::class, AuthenticateSession::class
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
-
-    Route::redirect('/', '/dashboard');
 
     // Everything below runs inside a validated tenant context.
     Route::middleware('tenant')->group(function () {

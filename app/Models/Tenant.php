@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
  * A customer organisation. Deliberately NOT tenant-scoped itself: it is the root of the boundary.
  * Never expose the numeric id to clients; use public_id.
  */
-#[Fillable(['name', 'slug', 'status', 'timezone', 'currency', 'settings'])]
+#[Fillable(['name', 'slug', 'status', 'timezone', 'currency', 'settings', 'plan', 'trial_ends_at'])]
 class Tenant extends Model
 {
     protected static function booted(): void
@@ -27,6 +27,7 @@ class Tenant extends Model
         return [
             'status' => TenantStatus::class,
             'settings' => 'array',
+            'trial_ends_at' => 'datetime',
         ];
     }
 

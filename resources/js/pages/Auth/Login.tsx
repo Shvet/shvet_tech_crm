@@ -33,6 +33,9 @@ export default function Login() {
             <Link href="/forgot-password" className="text-sm text-indigo-700 hover:underline">
                 Forgot your password?
             </Link>
+            <Link href="/signup" className="block text-sm text-indigo-700 hover:underline">
+                New here? Start a free trial
+            </Link>
         </GuestCard>
     );
 }

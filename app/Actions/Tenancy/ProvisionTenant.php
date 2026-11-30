@@ -26,7 +26,7 @@ use Illuminate\Validation\ValidationException;
 class ProvisionTenant
 {
     /** @return array{tenant: Tenant, admin: User, adminIsNew: bool} */
-    public function __invoke(string $name, string $adminEmail, string $adminName, ?string $slug = null): array
+    public function __invoke(string $name, string $adminEmail, string $adminName, ?string $slug = null, ?string $adminPassword = null, ?string $plan = null): array
     {
         $slug = Str::slug($slug ?: $name);
 
@@ -39,23 +39,29 @@ class ProvisionTenant
             throw ValidationException::withMessages(['admin_email' => 'Invalid admin e-mail address.']);
         }
 
-        return DB::transaction(function () use ($name, $slug, $adminEmail, $adminName) {
+        return DB::transaction(function () use ($name, $slug, $adminEmail, $adminName, $adminPassword, $plan) {
             if (Tenant::query()->where('slug', $slug)->exists()) {
                 throw ValidationException::withMessages(['slug' => 'That tenant slug is already taken.']);
             }
 
-            $tenant = Tenant::query()->create(['name' => $name, 'slug' => $slug, 'status' => TenantStatus::Active]);
+            $plan ??= (string) config('plans.default');
+            $trialDays = (int) config('plans.trial_days');
+            $tenant = Tenant::query()->create([
+                'name' => $name, 'slug' => $slug, 'status' => TenantStatus::Active,
+                'plan' => $plan, 'trial_ends_at' => $trialDays > 0 ? now()->addDays($trialDays) : null,
+            ]);
 
             (new SyncTenantRoles)($tenant);
 
             $admin = User::query()->where('email', $adminEmail)->first();
             $adminIsNew = $admin === null;
 
-            // New accounts get an unusable random password; the owner sets theirs via a reset link.
+            // New accounts get the password they chose (self-service signup) or an unusable random one
+            // (operator provisioning; the owner sets theirs via a reset link). An existing account is never altered.
             $admin ??= User::query()->create([
                 'name' => $adminName,
                 'email' => $adminEmail,
-                'password' => Hash::make(Str::random(64)),
+                'password' => Hash::make($adminPassword ?? Str::random(64)),
             ]);
 
             Tenancy::runAs($tenant, function () use ($tenant, $admin): void {
