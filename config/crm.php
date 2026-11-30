@@ -2,6 +2,11 @@
 
 return [
     /*
+    | Public self-service signup (website -> /signup). Turn off to keep the CRM invitation/provisioning-only.
+    */
+    'signup_enabled' => (bool) env('CRM_SIGNUP_ENABLED', true),
+
+    /*
     | Invitations
     */
     'invitation_ttl_days' => (int) env('CRM_INVITATION_TTL_DAYS', 7),
