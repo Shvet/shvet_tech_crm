@@ -53,12 +53,29 @@ export function StatusBanner({ message }: { message?: string | null }) {
 
 export function GuestCard({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50 px-4">
-            <div className="w-full max-w-sm space-y-4 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-                <h1 className="text-xl font-semibold text-slate-900">{title}</h1>
-                {children}
+        <main className="grid min-h-screen lg:grid-cols-2">
+            <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-600 p-12 text-white lg:flex">
+                <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 animate-blob rounded-full bg-white/10 blur-3xl" aria-hidden="true" />
+                <a href="/" className="text-xl font-bold">
+                    Shvet CRM
+                </a>
+                <div>
+                    <p className="text-3xl font-bold leading-tight">Turn every ad click and chat into a paying customer.</p>
+                    <ul className="mt-6 space-y-2 text-indigo-100">
+                        <li>✓ Facebook &amp; Instagram Lead Ads</li>
+                        <li>✓ Shared WhatsApp inbox</li>
+                        <li>✓ Pipeline, tasks and reports</li>
+                    </ul>
+                </div>
+                <p className="text-xs text-indigo-200">© {new Date().getFullYear()} Shvet Technologies</p>
+            </aside>
+            <div className="flex flex-col items-center justify-center gap-4 bg-slate-50 px-4 py-10">
+                <div className="w-full max-w-sm space-y-4 rounded-2xl border border-slate-200 bg-white p-7 shadow-xl shadow-indigo-500/5">
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
+                    {children}
+                </div>
+                <LegalFooter className="justify-center" />
             </div>
-            <LegalFooter className="justify-center" />
         </main>
     );
 }

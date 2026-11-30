@@ -18,3 +18,34 @@
     .legal-prose th, .legal-prose td { @apply border border-slate-200 px-3 py-2 text-left align-top; }
     .legal-prose th { @apply bg-slate-50 font-semibold text-slate-900; }
 }
+
+/* ---- Public website ---- */
+@theme {
+    --color-brand-50: #eef2ff;
+    --color-brand-600: #4f46e5;
+    --color-brand-700: #4338ca;
+    --animate-float: float 6s ease-in-out infinite;
+    --animate-float-slow: float 9s ease-in-out infinite;
+    --animate-marquee: marquee 30s linear infinite;
+    --animate-blob: blob 14s ease-in-out infinite;
+}
+
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes blob { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(30px, -20px) scale(1.12); } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+
+@layer components {
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.is-visible { opacity: 1; transform: none; }
+    .gradient-text { @apply bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-500 bg-clip-text text-transparent; }
+    .bubble-in { animation: pop-in .5s ease both; }
+    details.faq > summary { list-style: none; }
+    details.faq > summary::-webkit-details-marker { display: none; }
+    details.faq[open] .faq-icon { transform: rotate(45deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    *, *::before, *::after { animation: none !important; }
+}
