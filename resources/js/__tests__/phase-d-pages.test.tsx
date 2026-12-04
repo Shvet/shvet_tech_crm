@@ -42,9 +42,9 @@ describe('Pipeline stage settings', () => {
     beforeEach(() => resetInertiaMock());
 
     const stages = [
-        { id: 1, name: 'New', key: 'new', outcome: 'open' as const, is_active: true, leads: 2 },
-        { id: 2, name: 'Contacted', key: 'contacted', outcome: 'open' as const, is_active: true, leads: 0 },
-        { id: 3, name: 'Won', key: 'won', outcome: 'won' as const, is_active: true, leads: 1 },
+        { id: 1, name: 'New', key: 'new', outcome: 'open' as const, is_active: true, win_probability: 10, leads: 2 },
+        { id: 2, name: 'Contacted', key: 'contacted', outcome: 'open' as const, is_active: true, win_probability: 25, leads: 0 },
+        { id: 3, name: 'Won', key: 'won', outcome: 'won' as const, is_active: true, win_probability: 100, leads: 1 },
     ];
 
     it('reorders, renames, deactivates and adds stages', async () => {
@@ -63,6 +63,12 @@ describe('Pipeline stage settings', () => {
         await userEvent.click(within(screen.getByRole('listitem', { name: 'Contacted' })).getByRole('button', { name: 'Deactivate' }));
         expect(router.patch).toHaveBeenCalledWith('/settings/pipeline/stages/2', { is_active: false }, expect.any(Object));
 
+        await userEvent.clear(screen.getByLabelText('Win chance %', { selector: '#stage-prob-2' }));
+        await userEvent.type(screen.getByLabelText('Win chance %', { selector: '#stage-prob-2' }), '60');
+        await userEvent.tab();
+        expect(router.patch).toHaveBeenCalledWith('/settings/pipeline/stages/2', { win_probability: 60 }, expect.any(Object));
+        expect(document.getElementById('stage-prob-3')).toBeNull(); // won/lost stages have no editable chance
+
         await userEvent.type(screen.getByLabelText('Name'), 'Site visit');
         await userEvent.click(screen.getByRole('button', { name: 'Add stage' }));
         expect(submissions.at(-1)).toMatchObject({ method: 'post', url: '/settings/pipeline/stages', data: { name: 'Site visit', outcome: 'open' } });
@@ -78,6 +84,7 @@ describe('Reports', () => {
         by_source: [{ key: '1', name: 'Website', created: 2, won: 1, lost: 1, won_value: '1000.00', open: 0, open_value: '0', win_rate: 50 }],
         by_owner: [{ key: 'none', name: 'Unassigned', created: 3, won: 1, lost: 1, won_value: '1000.00', open: 1, open_value: '500', win_rate: 50 }],
         funnel: [{ name: 'Qualified', count: 1, value: '500.00' }],
+        forecast: { stages: [{ name: 'Qualified', count: 1, value: '500.00', probability: 50, weighted: '250.00' }], total_value: '500.00', weighted_value: '250.00' },
     };
 
     it('shows the summary and breakdowns and switches periods', async () => {
@@ -85,6 +92,7 @@ describe('Reports', () => {
 
         expect(screen.getByText('Win rate', { selector: 'dt' }).nextSibling).toHaveTextContent('50%');
         expect(screen.getByRole('rowheader', { name: 'Website' })).toBeInTheDocument();
+        expect(within(screen.getByRole('table', { name: 'Forecast by stage' })).getByText('50%')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Last 30 days' })).toHaveAttribute('aria-pressed', 'true');
 
         await userEvent.click(screen.getByRole('button', { name: 'Last 90 days' }));
@@ -97,7 +105,7 @@ describe('Reports', () => {
     });
 
     it('says so when the period is empty', () => {
-        render(<Reports report={{ ...report, summary: { created: 0, won: 0, lost: 0, won_value: '0', win_rate: null, avg_days_to_win: null }, by_source: [], by_owner: [], funnel: [] }} preset="7" />);
+        render(<Reports report={{ ...report, summary: { created: 0, won: 0, lost: 0, won_value: '0', win_rate: null, avg_days_to_win: null }, by_source: [], by_owner: [], funnel: [], forecast: { stages: [], total_value: '0', weighted_value: '0' } }} preset="7" />);
         expect(screen.getByText('No lead activity in this period yet.')).toBeInTheDocument();
     });
 });

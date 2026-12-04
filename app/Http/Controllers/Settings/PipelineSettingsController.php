@@ -28,7 +28,7 @@ class PipelineSettingsController extends Controller
         return Inertia::render('Settings/Pipeline', [
             'stages' => PipelineStage::query()->orderBy('position')->orderBy('id')->get()->map(fn (PipelineStage $s) => [
                 'id' => $s->id, 'name' => $s->name, 'key' => $s->key, 'outcome' => $s->outcome,
-                'is_active' => $s->is_active, 'leads' => (int) ($counts[$s->id] ?? 0),
+                'is_active' => $s->is_active, 'win_probability' => $s->win_probability, 'leads' => (int) ($counts[$s->id] ?? 0),
             ])->values(),
         ]);
     }
@@ -39,9 +39,10 @@ class PipelineSettingsController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:100', $this->uniqueName()],
             'outcome' => ['required', Rule::in(ManagePipelineStages::OUTCOMES)],
+            'win_probability' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
         ]);
 
-        $manage->create(trim($data['name']), $data['outcome']);
+        $manage->create(trim($data['name']), $data['outcome'], isset($data['win_probability']) ? (int) $data['win_probability'] : null);
 
         return back()->with('status', 'Stage added at the end. Move it into place if needed.');
     }
@@ -54,6 +55,7 @@ class PipelineSettingsController extends Controller
             'name' => ['sometimes', 'required', 'string', 'min:2', 'max:100', $this->uniqueName()->ignore($model->getKey())],
             'outcome' => ['sometimes', 'required', Rule::in(ManagePipelineStages::OUTCOMES)],
             'is_active' => ['sometimes', 'required', 'boolean'],
+            'win_probability' => ['sometimes', 'required', 'integer', 'between:0,100'],
         ]);
         if (isset($data['name'])) {
             $data['name'] = trim($data['name']);

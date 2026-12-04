@@ -23,6 +23,7 @@ interface Report {
     by_source: Row[];
     by_owner: Row[];
     funnel: { name: string; count: number; value: string }[];
+    forecast: { stages: { name: string; count: number; value: string; probability: number; weighted: string }[]; total_value: string; weighted_value: string };
 }
 
 const PRESETS: [string, string][] = [
@@ -141,6 +142,34 @@ export default function Index({ report, preset }: { report: Report; preset: stri
                 <div className="space-y-6">
                     <Breakdown title="By source" rows={report.by_source} currency={currency} />
                     <Breakdown title="By owner" rows={report.by_owner} currency={currency} />
+                    <Card title="Forecast">
+                        <p className="mb-2 text-sm text-slate-600">
+                            Open pipeline weighted by each stage&apos;s win chance (set under Pipeline stages). Expected revenue:{' '}
+                            <strong>{formatMoney(report.forecast.weighted_value, currency)}</strong> of {formatMoney(report.forecast.total_value, currency)} open.
+                        </p>
+                        <table className="min-w-full text-left text-sm" aria-label="Forecast by stage">
+                            <thead className="text-slate-600">
+                                <tr>
+                                    <th scope="col" className="py-1 pr-4">Stage</th>
+                                    <th scope="col" className="py-1 pr-4 text-right">Leads</th>
+                                    <th scope="col" className="py-1 pr-4 text-right">Value</th>
+                                    <th scope="col" className="py-1 pr-4 text-right">Win chance</th>
+                                    <th scope="col" className="py-1 text-right">Weighted</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {report.forecast.stages.map((f) => (
+                                    <tr key={f.name} className="border-t border-slate-100">
+                                        <th scope="row" className="py-1 pr-4 font-medium">{f.name}</th>
+                                        <td className="py-1 pr-4 text-right">{f.count}</td>
+                                        <td className="py-1 pr-4 text-right">{formatMoney(f.value, currency)}</td>
+                                        <td className="py-1 pr-4 text-right">{f.probability}%</td>
+                                        <td className="py-1 text-right">{formatMoney(f.weighted, currency)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </Card>
                     <Card title="Open pipeline now">
                         <ul aria-label="Open pipeline" className="space-y-2">
                             {report.funnel.map((f) => (

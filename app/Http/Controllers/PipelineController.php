@@ -7,6 +7,7 @@ use App\Models\FollowUpTask;
 use App\Models\Lead;
 use App\Models\PipelineStage;
 use App\Services\Leads\LeadOptions;
+use App\Services\Leads\LeadScore;
 use App\Services\Leads\LeadVisibility;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,7 @@ class PipelineController extends Controller
         $columns = PipelineStage::query()->orderBy('position')->get()
             ->filter(fn (PipelineStage $s) => $s->is_active || ($counts[$s->id] ?? 0) > 0)
             ->map(function (PipelineStage $stage) use ($visible, $counts, $limit) {
-                $cards = $visible()->where('leads.pipeline_stage_id', $stage->id)->with('owner:id,name')
+                $cards = $visible()->where('leads.pipeline_stage_id', $stage->id)->with('owner:id,name')->with('stage:id,name,key,outcome,color')
                     ->orderByDesc('leads.stage_changed_at')->orderByDesc('leads.id')->limit($limit)->get();
 
                 return ['stage' => $stage, 'cards' => $cards, 'count' => (int) ($counts[$stage->id] ?? 0)];
@@ -47,7 +48,7 @@ class PipelineController extends Controller
 
         return Inertia::render('Pipeline/Index', [
             'columns' => $columns->map(fn ($col) => [
-                'stage' => ['id' => $col['stage']->id, 'name' => $col['stage']->name, 'key' => $col['stage']->key, 'outcome' => $col['stage']->outcome, 'color' => $col['stage']->color, 'inactive' => ! $col['stage']->is_active],
+                'stage' => ['id' => $col['stage']->id, 'name' => $col['stage']->name, 'key' => $col['stage']->key, 'outcome' => $col['stage']->outcome, 'color' => $col['stage']->color, 'win_probability' => $col['stage']->win_probability, 'inactive' => ! $col['stage']->is_active],
                 'count' => $col['count'],
                 'has_more' => $col['count'] > $col['cards']->count(),
                 'cards' => $col['cards']->map(fn (Lead $l) => [
@@ -59,6 +60,7 @@ class PipelineController extends Controller
                     'owner' => $l->owner?->name,
                     'stage_id' => $l->pipeline_stage_id,
                     'last_contacted_at' => $l->last_contacted_at?->toIso8601String(),
+                    'score' => LeadScore::for($l),
                     'overdue_tasks' => (int) ($overdue[$l->id] ?? 0),
                     'can_move' => Gate::allows('changeStage', $l),
                 ])->values(),

@@ -1,7 +1,7 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import AppLayout from '../../components/AppLayout';
-import { PriorityBadge, StageBadge } from '../../components/Badges';
+import { PriorityBadge, ScoreBadge, StageBadge } from '../../components/Badges';
 import TaskRow from '../../components/TaskRow';
 import { Button, Card, EmptyState, ErrorBanner, Field, Select, Textarea, TextInput } from '../../components/ui';
 import { formatDateTime, formatMoney, nowLocalInput, titleCase } from '../../lib/format';
@@ -139,6 +139,7 @@ export default function Show({ lead, timeline, tasks, options, viewer_id, whatsa
                 <div className="flex flex-wrap items-center gap-2">
                     <StageBadge stage={lead.stage} />
                     <PriorityBadge priority={lead.priority} />
+                    <ScoreBadge score={lead.score} />
                     <div className="ml-auto flex flex-wrap gap-2">
                         {can.update && (
                             <Link href={`/leads/${lead.id}/edit`} className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-50">

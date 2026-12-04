@@ -98,7 +98,26 @@ class SalesReport
             ->select('leads.pipeline_stage_id', DB::raw('count(*) as c'), DB::raw('coalesce(sum(leads.estimated_value), 0) as v'))
             ->groupBy('leads.pipeline_stage_id')->get()->keyBy('pipeline_stage_id');
 
+        $forecastStages = PipelineStage::query()->whereIn('id', $openIds ?: [0])->orderBy('position')->get()
+            ->filter(fn (PipelineStage $s) => $s->is_active || isset($funnel[$s->id]));
+        $forecastRows = $forecastStages->map(function (PipelineStage $s) use ($funnel) {
+            $value = (float) ($funnel[$s->id]->v ?? 0);
+
+            return [
+                'name' => $s->name,
+                'count' => (int) ($funnel[$s->id]->c ?? 0),
+                'value' => number_format($value, 2, '.', ''),
+                'probability' => $s->win_probability,
+                'weighted' => number_format($value * $s->win_probability / 100, 2, '.', ''),
+            ];
+        })->values();
+
         return [
+            'forecast' => [
+                'stages' => $forecastRows->all(),
+                'total_value' => number_format((float) $forecastRows->sum(fn ($r) => (float) $r['value']), 2, '.', ''),
+                'weighted_value' => number_format((float) $forecastRows->sum(fn ($r) => (float) $r['weighted']), 2, '.', ''),
+            ],
             'range' => ['from' => $fromLocal->toDateString(), 'to' => $toLocal->toDateString()],
             'summary' => [
                 'created' => (int) $created()->count(),
