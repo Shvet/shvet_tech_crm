@@ -12,6 +12,7 @@ interface StageRow {
     key: string;
     outcome: Outcome;
     is_active: boolean;
+    win_probability: number;
     leads: number;
 }
 
@@ -43,6 +44,25 @@ function StageItem({ stage, index, count, onMove }: { stage: StageRow; index: nu
                     </option>
                 ))}
             </Select>
+            {stage.outcome === 'open' && (
+                <>
+                    <label htmlFor={`stage-prob-${stage.id}`} className="text-xs text-slate-600">
+                        Win chance %
+                    </label>
+                    <TextInput
+                        id={`stage-prob-${stage.id}`}
+                        type="number"
+                        min={0}
+                        max={100}
+                        defaultValue={stage.win_probability}
+                        onBlur={(e) => {
+                            const v = Number(e.target.value);
+                            if (Number.isInteger(v) && v >= 0 && v <= 100 && v !== stage.win_probability) save({ win_probability: v });
+                        }}
+                        className="w-20"
+                    />
+                </>
+            )}
             <span className="text-xs text-slate-500">{stage.leads === 1 ? '1 lead' : `${stage.leads} leads`}</span>
             <div className="ml-auto flex gap-1">
                 <button type="button" aria-label={`Move ${stage.name} up`} disabled={index === 0} onClick={() => onMove(index, index - 1)} className="rounded border border-slate-300 px-2 py-1 text-sm disabled:opacity-40">

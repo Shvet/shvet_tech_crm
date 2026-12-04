@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Lead;
+use App\Services\Leads\LeadScore;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
@@ -32,6 +33,7 @@ class LeadResource extends JsonResource
                 'outcome' => $this->stage->outcome, 'color' => $this->stage->color,
             ] : null),
             'owner' => $this->whenLoaded('owner', fn () => $this->owner ? ['id' => $this->owner->id, 'name' => $this->owner->name] : null),
+            'score' => $this->whenLoaded('stage', fn () => LeadScore::for($this->resource)),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
             'stage_changed_at' => $this->stage_changed_at?->toIso8601String(),
