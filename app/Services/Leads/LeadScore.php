@@ -4,6 +4,7 @@ namespace App\Services\Leads;
 
 use App\Enums\Priority;
 use App\Models\Lead;
+use App\Models\PipelineStage;
 use Carbon\CarbonInterface;
 
 /**
@@ -25,7 +26,14 @@ class LeadScore
     public static function for(Lead $lead, ?CarbonInterface $now = null): ?array
     {
         $now ??= now();
+        /** @var PipelineStage|null $stage */
         $stage = $lead->relationLoaded('stage') ? $lead->stage : null;
+        /** @var Priority $priority */
+        $priority = $lead->priority;
+        /** @var CarbonInterface|null $lastContact */
+        $lastContact = $lead->last_contacted_at;
+        /** @var CarbonInterface|null $createdAt */
+        $createdAt = $lead->created_at;
         if ($lead->isArchived() || ($stage !== null && $stage->outcome !== 'open')) {
             return null;
         }
@@ -39,9 +47,9 @@ class LeadScore
             }
         };
 
-        $add(match ($lead->priority) {
+        $add(match ($priority) {
             Priority::High => 25, Priority::Medium => 15, default => 5
-        }, $lead->priority->value.' priority');
+        }, $priority->value.' priority');
 
         $value = (float) ($lead->estimated_value ?? 0);
         $add($value >= 50000 ? 15 : ($value >= 10000 ? 10 : ($value > 0 ? 5 : 0)), 'estimated value');
@@ -50,14 +58,14 @@ class LeadScore
         $add($lead->email ? 5 : 0, 'has e-mail');
         $add($lead->phone_e164 && $lead->email ? 5 : 0, 'reachable two ways');
 
-        $contactDays = $lead->last_contacted_at?->diffInDays($now, true);
+        $contactDays = $lastContact?->diffInDays($now, true);
         $add($contactDays === null ? 0 : ($contactDays <= 3 ? 30 : ($contactDays <= 7 ? 20 : ($contactDays <= 14 ? 10 : ($contactDays <= 30 ? 5 : 0)))), 'recent contact');
 
-        $ageDays = $lead->created_at?->diffInDays($now, true);
+        $ageDays = $createdAt?->diffInDays($now, true);
         $add($ageDays === null ? 0 : ($ageDays <= 7 ? 10 : ($ageDays <= 30 ? 5 : 0)), 'new lead');
 
         $points = min(100, $points);
-        $quietSince = $lead->last_contacted_at ?? $lead->created_at;
+        $quietSince = $lastContact ?? $createdAt;
         $staleDays = (int) config('crm.stale_days', 7);
 
         return [
