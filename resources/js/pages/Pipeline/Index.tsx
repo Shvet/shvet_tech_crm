@@ -1,7 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState, type DragEvent } from 'react';
 import AppLayout from '../../components/AppLayout';
-import { PriorityBadge } from '../../components/Badges';
+import { PriorityBadge, ScoreBadge } from '../../components/Badges';
 import { EmptyState, Select } from '../../components/ui';
 import { formatMoney } from '../../lib/format';
 import type { PipelineCard, PipelineColumn, SharedProps, Stage } from '../../types';
@@ -89,6 +89,7 @@ export default function Index({ columns, filters, options }: Props) {
                                     {card.company_name && <p className="text-xs text-slate-500">{card.company_name}</p>}
                                     <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
                                         <PriorityBadge priority={card.priority} />
+                                        <ScoreBadge score={card.score} />
                                         {card.overdue_tasks > 0 && <span className="rounded bg-red-600 px-1.5 py-0.5 font-medium text-white">{card.overdue_tasks} overdue</span>}
                                         <span className="text-slate-600">{formatMoney(card.estimated_value, tenant?.currency)}</span>
                                     </div>

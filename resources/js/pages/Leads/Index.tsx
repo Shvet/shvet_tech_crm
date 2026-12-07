@@ -2,7 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 import BulkBar from '../../components/BulkBar';
 import AppLayout from '../../components/AppLayout';
-import { PriorityBadge, StageBadge } from '../../components/Badges';
+import { PriorityBadge, ScoreBadge, StageBadge } from '../../components/Badges';
 import Pagination from '../../components/Pagination';
 import { EmptyState, Field, Select, TextInput } from '../../components/ui';
 import { formatDate, formatMoney } from '../../lib/format';
@@ -193,7 +193,7 @@ export default function Index({ leads, filters, options, can }: Props) {
                                     </td>
                                     <td className="px-3 py-2"><StageBadge stage={l.stage} /></td>
                                     <td className="px-3 py-2">{l.owner?.name ?? <span className="text-slate-400">Unassigned</span>}</td>
-                                    <td className="px-3 py-2"><PriorityBadge priority={l.priority} /></td>
+                                    <td className="px-3 py-2"><div className="flex flex-wrap items-center gap-1"><PriorityBadge priority={l.priority} /><ScoreBadge score={l.score} /></div></td>
                                     <td className="px-3 py-2">{formatMoney(l.estimated_value, tenant?.currency)}</td>
                                     <td className="px-3 py-2">{formatDate(l.last_contacted_at, tenant?.timezone)}</td>
                                     <td className="px-3 py-2">{formatDate(l.created_at, tenant?.timezone)}</td>

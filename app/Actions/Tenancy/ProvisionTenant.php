@@ -95,12 +95,12 @@ class ProvisionTenant
         }
 
         $stages = [
-            ['new', 'New', 'open'], ['contacted', 'Contacted', 'open'], ['qualified', 'Qualified', 'open'],
-            ['proposal_sent', 'Proposal Sent', 'open'], ['negotiation', 'Negotiation', 'open'],
-            ['won', 'Won', 'won'], ['lost', 'Lost', 'lost'],
+            ['new', 'New', 'open', 10], ['contacted', 'Contacted', 'open', 25], ['qualified', 'Qualified', 'open', 50],
+            ['proposal_sent', 'Proposal Sent', 'open', 70], ['negotiation', 'Negotiation', 'open', 85],
+            ['won', 'Won', 'won', 100], ['lost', 'Lost', 'lost', 0],
         ];
-        foreach ($stages as $i => [$key, $label, $outcome]) {
-            PipelineStage::query()->create(['key' => $key, 'name' => $label, 'position' => $i + 1, 'outcome' => $outcome]);
+        foreach ($stages as $i => [$key, $label, $outcome, $probability]) {
+            PipelineStage::query()->create(['key' => $key, 'name' => $label, 'position' => $i + 1, 'outcome' => $outcome, 'win_probability' => $probability]);
         }
 
         Setting::query()->create(['key' => 'agents_can_claim_unassigned', 'value' => false]);

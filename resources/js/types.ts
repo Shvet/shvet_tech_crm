@@ -24,12 +24,20 @@ export interface Stage {
     key: string;
     outcome: 'open' | 'won' | 'lost';
     color: string | null;
+    win_probability?: number;
     inactive?: boolean;
 }
 
 export interface Option {
     id: number;
     name: string;
+}
+
+export interface LeadScore {
+    value: number;
+    band: 'hot' | 'warm' | 'cold';
+    stale: boolean;
+    reasons: string[];
 }
 
 export interface Lead {
@@ -48,6 +56,7 @@ export interface Lead {
     stage_changed_at: string | null;
     last_contacted_at: string | null;
     archived_at: string | null;
+    score?: LeadScore | null;
     can?: {
         update: boolean;
         assign: boolean;
@@ -112,6 +121,7 @@ export interface PipelineCard {
     stage_id: number;
     last_contacted_at: string | null;
     overdue_tasks: number;
+    score?: LeadScore | null;
     can_move: boolean;
 }
 

@@ -29,6 +29,11 @@ return [
     | List sizes.
     */
     'leads_per_page' => (int) env('CRM_LEADS_PER_PAGE', 20),
+    /*
+    | A lead with no contact for this many days is flagged "gone quiet" (score badge, pipeline cards).
+    */
+    'stale_days' => (int) env('CRM_STALE_DAYS', 7),
+
     'pipeline_cards_per_stage' => (int) env('CRM_PIPELINE_CARDS_PER_STAGE', 30),
 
     /*

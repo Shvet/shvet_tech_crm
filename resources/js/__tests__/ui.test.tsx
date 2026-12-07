@@ -19,3 +19,14 @@ describe('form primitives', () => {
         expect(container).toBeEmptyDOMElement();
     });
 });
+
+describe('ScoreBadge', () => {
+    it('shows band, value, reasons and the gone-quiet marker, and nothing without a score', async () => {
+        const { ScoreBadge } = await import('../components/Badges');
+        const { container, rerender } = render(<ScoreBadge score={{ value: 72, band: 'hot', stale: true, reasons: ['+25 high priority'] }} />);
+        expect(screen.getByText('Hot · 72')).toHaveAttribute('title', '+25 high priority');
+        expect(screen.getByText('Gone quiet')).toBeInTheDocument();
+        rerender(<ScoreBadge score={null} />);
+        expect(container).toBeEmptyDOMElement();
+    });
+});
